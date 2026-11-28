@@ -25,12 +25,15 @@
   "cm_add_bookmark": { "message": "Add new Bookmark" },
   "cm_delete": { "message": "Delete" },
   "cm_rename": { "message": "Rename" },
+  "cm_copy_link": { "message": "Copy Link" },
+  "cm_update_link": { "message": "Update Link" },
 
   "prompt_folder_name": { "message": "Enter new folder name:" },
   "prompt_bookmark_title": { "message": "Enter bookmark title:" },
   "prompt_bookmark_url": { "message": "Enter bookmark URL:" },
   "prompt_rename_folder": { "message": "Enter new folder name:" },
   "prompt_rename_bookmark": { "message": "Enter new bookmark title:" },
+  "prompt_update_url": { "message": "Enter new URL:" },
   "delete_confirm": {
     "message": "Are you sure you want to delete \"$TITLE$\"?",
     "placeholders": {

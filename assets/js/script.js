@@ -612,6 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ContextMenuManager = (() => {
         let currentContextMenuTarget = null;
         let currentContextMenuType = null; 
+        let currentContextMenuUrl = null; // prefetched so Copy runs synchronously inside the click gesture
 
         return {
             init: (onUpdateSuccess) => {
@@ -619,6 +620,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cmCreateFolder = document.getElementById('cm-create-folder');
                 const cmCreateBookmark = document.getElementById('cm-create-bookmark');
                 const cmRename = document.getElementById('cm-rename');
+                const cmCopyLink = document.getElementById('cm-copy-link');
+                const cmUpdateLink = document.getElementById('cm-update-link');
                 const cmDelete = document.getElementById('cm-delete');
 
                 document.addEventListener('contextmenu', (e) => {
@@ -654,10 +657,19 @@ document.addEventListener('DOMContentLoaded', () => {
                             cmCreateFolder.style.display = 'none';
                             cmCreateBookmark.style.display = 'none';
                             cmRename.style.display = 'flex';
+                            cmCopyLink.style.display = 'flex';
+                            cmUpdateLink.style.display = 'flex';
                             cmDelete.style.display = 'flex';
+
+                            currentContextMenuUrl = null;
+                            chrome.bookmarks.get(currentContextMenuTarget.dataset.id, (results) => {
+                                if (results && results[0]) currentContextMenuUrl = results[0].url || null;
+                            });
                         } else {
                             cmCreateFolder.style.display = isSearching ? 'none' : 'flex';
                             cmCreateBookmark.style.display = isSearching ? 'none' : 'flex';
+                            cmCopyLink.style.display = 'none';
+                            cmUpdateLink.style.display = 'none';
                             // Disallow deleting root "Tabs" (e.g. Chrome's main "Bookmarks Bar" root id)
                             const isRootTab = currentContextMenuTarget.classList.contains('tab-panel');
                             cmRename.style.display = isRootTab ? 'none' : 'flex';
@@ -714,6 +726,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
+                cmCopyLink.addEventListener('click', () => {
+                    if (currentContextMenuType === 'card' && currentContextMenuUrl) {
+                        navigator.clipboard.writeText(currentContextMenuUrl);
+                    }
+                });
+
+                cmUpdateLink.addEventListener('click', () => {
+                    if (currentContextMenuType === 'card' && currentContextMenuUrl) {
+                        const id = currentContextMenuTarget.dataset.id;
+                        const newUrl = prompt(
+                            chrome.i18n.getMessage("prompt_update_url") || "Enter new URL:",
+                            currentContextMenuUrl
+                        );
+                        if (newUrl !== null && newUrl.trim() !== '') {
+                            chrome.bookmarks.update(id, { url: newUrl.trim() }, () => onUpdateSuccess());
+                        }
+                    }
+                });
+
                 cmDelete.addEventListener('click', () => {
                     if (currentContextMenuTarget) {
                         const id = currentContextMenuTarget.dataset.id;
@@ -763,6 +794,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     'cm-create-folder': 'cm_add_folder',
                     'cm-create-bookmark': 'cm_add_bookmark',
                     'cm-rename': 'cm_rename',
+                    'cm-copy-link': 'cm_copy_link',
+                    'cm-update-link': 'cm_update_link',
                     'cm-delete': 'cm_delete'
                 }).forEach(([id, messageKey]) => loadLocalizedText(messageKey, (text) => document.getElementById(id).textContent = text));
             }

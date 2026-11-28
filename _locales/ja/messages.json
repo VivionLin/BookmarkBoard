@@ -25,11 +25,14 @@
   "cm_add_bookmark": { "message": "新しいブックマークを追加" },
   "cm_rename": { "message": "名前を変更" },
   "cm_delete": { "message": "削除" },
+  "cm_copy_link": { "message": "リンクをコピー" },
+  "cm_update_link": { "message": "リンクを更新" },
   "prompt_folder_name": { "message": "新しいフォルダ名を入力してください:" },
   "prompt_bookmark_title": { "message": "ブックマークのタイトルを入力してください:" },
   "prompt_bookmark_url": { "message": "ブックマークのURLを入力してください:" },
   "prompt_rename_folder": { "message": "新しいフォルダ名を入力してください:" },
   "prompt_rename_bookmark": { "message": "新しいブックマーク名を入力してください:" },
+  "prompt_update_url": { "message": "新しいURLを入力してください:" },
   "delete_confirm": {
     "message": "「$TITLE$」を削除してもよろしいですか？",
     "placeholders": {
