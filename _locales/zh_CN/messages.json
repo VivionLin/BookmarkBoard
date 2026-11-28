@@ -25,11 +25,14 @@
   "cm_add_bookmark": { "message": "添加新书签" },
   "cm_rename": { "message": "重命名" },
   "cm_delete": { "message": "删除" },
+  "cm_copy_link": { "message": "复制链接" },
+  "cm_update_link": { "message": "更新链接" },
   "prompt_folder_name": { "message": "请输入新文件夹名称：" },
   "prompt_bookmark_title": { "message": "请输入书签标题：" },
   "prompt_bookmark_url": { "message": "请输入书签链接 (URL)：" },
   "prompt_rename_folder": { "message": "输入新文件夹名称：" },
   "prompt_rename_bookmark": { "message": "输入新书签名称：" },
+  "prompt_update_url": { "message": "输入新的链接地址：" },
   "delete_confirm": {
     "message": "您确定要删除“$TITLE$”吗？",
     "placeholders": {

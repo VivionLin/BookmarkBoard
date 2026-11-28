@@ -25,11 +25,14 @@
   "cm_add_bookmark": { "message": "新增書籤" },
   "cm_rename": { "message": "重新命名" },
   "cm_delete": { "message": "刪除" },
+  "cm_copy_link": { "message": "複製連結" },
+  "cm_update_link": { "message": "更新連結" },
   "prompt_folder_name": { "message": "請輸入新資料夾名稱：" },
   "prompt_bookmark_title": { "message": "請輸入書籤標題：" },
   "prompt_bookmark_url": { "message": "請輸入書籤網址 (URL)：" },
   "prompt_rename_folder": { "message": "輸入新資料夾名稱：" },
   "prompt_rename_bookmark": { "message": "輸入新書籤名稱：" },
+  "prompt_update_url": { "message": "輸入新的連結網址：" },
   "delete_confirm": {
     "message": "您確定要刪除「$TITLE$」嗎？",
     "placeholders": {
