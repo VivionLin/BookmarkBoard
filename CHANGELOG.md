@@ -4,17 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [1.1.0] - 2026-11-28
 
-### Added
-
-- 'Copy Link' in the bookmark context menu (one click, URL to clipboard)
-- 'Update Link' in the bookmark context menu (prompt pre-filled with current URL)
-- Context menu order for bookmarks: Copy Link, Rename, Update Link, Delete
-- Localized new strings for en, zh_CN, zh_TW, ja
-
-### Fixed
-
-- Drag & drop now inserts at the exact hovered position instead of snapping to the first or last slot (the drop-zone hit-test treated the wrapping card grid as a single vertical column)
-- Dropping before the first bookmark of a root folder now lands at the right index
+- Context Menu to copy link and update link
+- Fixed drag & drop issue
 
 ---
 
