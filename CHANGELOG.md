@@ -4,12 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [1.1.0] - 2026-11-28
 
-### Added
-
-- 'Copy Link' in the bookmark context menu (one click, URL to clipboard)
-- 'Update Link' in the bookmark context menu (prompt pre-filled with current URL)
-- Context menu order for bookmarks: Copy Link, Rename, Update Link, Delete
-- Localized new strings for en, zh_CN, zh_TW, ja
+- Context Menu to copy link and update link
+- Fixed drag & drop issue
 
 ---
 

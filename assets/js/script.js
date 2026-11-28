@@ -321,7 +321,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (directBookmarks.length > 0) {
                         const blockContainer = document.createElement('div');
                         blockContainer.className = 'folder-block';
-                        blockContainer.dataset.id = folder.id; 
+                        blockContainer.dataset.id = folder.id;
+                        blockContainer.dataset.index = directBookmarks[0].index; // Chrome index, for accurate drop-before
                         
                         const containerForChildren = document.createElement('div');
                         containerForChildren.className = 'folder-items';
@@ -417,29 +418,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const dragIndicator = document.createElement('div');
         dragIndicator.className = 'drag-indicator';
 
-        // Helper to find which element the mouse is hovering "before"
+        // Helper to find the insertion point nearest the cursor.
+        // Works for both vertical stacks (tab panels) and wrapping grids (.folder-items).
+        // Returns { element, before } — insert before `element`, or right after it.
         function getDragAfterElement(container, x, y) {
             const draggableElements = [...container.querySelectorAll(':scope >.draggable-item:not(.dragging)')];
-            const isVertical = container.classList.contains('tab-panel') || container.classList.contains('folder-items');
-            return draggableElements.reduce((closest, child) => {
+            let nearest = null, nearestDist = Infinity;
+            for (const child of draggableElements) {
                 const box = child.getBoundingClientRect();
-                if (isVertical) {
-                    // Vertical drag logic for folder blocks
-                    const offset = y - (box.top + box.height / 2);
-                    if (offset < 0 && offset > closest.offset) {
-                        return { offset: offset, element: child };
-                    }
-                } else {
-                    // Horizontal drag logic for bookmark cards
-                    if (y >= box.top - 15 && y <= box.bottom + 15) {
-                        const offset = x - (box.left + box.width / 2);
-                        if (offset < 0 && offset > closest.offset) {
-                            return { offset: offset, element: child };
-                        }
-                    }
-                }
-                return closest;
-            }, { offset: Number.NEGATIVE_INFINITY }).element;
+                // squared distance from cursor to the element's box (0 on an axis if inside)
+                const dx = Math.max(box.left - x, 0, x - box.right);
+                const dy = Math.max(box.top - y, 0, y - box.bottom);
+                const dist = dx * dx + dy * dy;
+                if (dist < nearestDist) { nearestDist = dist; nearest = child; }
+            }
+            if (!nearest) return null;
+            const box = nearest.getBoundingClientRect();
+            const inRowBand = y >= box.top && y <= box.bottom;
+            const before = inRowBand ? x < box.left + box.width / 2 : y < box.top + box.height / 2;
+            return { element: nearest, before };
         }
 
         return {
@@ -478,8 +475,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         dropZone.classList.add('drag-over');
 
                         // Move the drag indicator line
-                        const afterElement = getDragAfterElement(dropZone, e.clientX, e.clientY);
-                        if (afterElement) dropZone.insertBefore(dragIndicator, afterElement);
+                        const pos = getDragAfterElement(dropZone, e.clientX, e.clientY);
+                        if (!pos) dropZone.appendChild(dragIndicator);
+                        else if (pos.before) dropZone.insertBefore(dragIndicator, pos.element);
+                        else if (pos.element.nextElementSibling) dropZone.insertBefore(dragIndicator, pos.element.nextElementSibling);
                         else dropZone.appendChild(dragIndicator);
                     }
                 });
@@ -503,7 +502,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (parentElement && bookmarkId) {
                             const newParentId = parentElement.dataset.id;
 
-                            // Determine exactly what index to insert at based on the indicator's DOM location
+                            // Determine exactly what index to insert at based on the indicator's DOM location.
+                            // Note: chrome.bookmarks.move computes the index against the ORIGINAL list
+                            // (insertion is resolved before the dragged item is removed), so the raw
+                            // dataset.index of the element we insert before is already correct for
+                            // both same-parent and cross-parent moves (verified empirically, Chrome 158).
                             let targetIndex = undefined;
                             if (dragIndicator.nextElementSibling) {
                                 const nextItem = dragIndicator.nextElementSibling;
